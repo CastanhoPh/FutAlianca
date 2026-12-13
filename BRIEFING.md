@@ -21,13 +21,26 @@ Dois perfis no lançamento completo; no MVP só o admin faz login e o resto é p
 | Jogador | Tudo acima + seu perfil completo e química com cada parceiro | Confirmar/cancelar presença, editar foto e posição |
 | Admin | Tudo | Registrar jogos, gols e assistências; montar times; marcar presença de outros; cadastrar jogadores; promover admins |
 
-Login sugerido: telefone (código por SMS/WhatsApp) ou Google — o público da igreja raramente lembra senha.
+**Acesso por convite**
+
+Ninguém cria conta sozinho: o acesso começa sempre por um convite de um admin.
+
+1. O admin digita o e-mail da pessoa e marca se ela também será admin.
+2. O Firebase Authentication envia um e-mail com um link de acesso (grátis, sem serviço de e-mail à parte).
+3. Pelo link, a pessoa completa o cadastro: nome completo, data de nascimento, foto e cria a própria senha.
+4. O cadastro fica ligado à conta; se o admin marcou, ela já entra como admin.
+5. Depois disso, o login é por e-mail e senha ou por "Entrar com Google"; as duas formas levam à mesma conta.
+
+- Pede-se a data de nascimento, não a idade: o app calcula a idade.
+- O convite vale por 7 dias e só pode ser usado uma vez; se expirar, o admin reenvia.
+- Menores de 18 anos: a LGPD exige autorização dos responsáveis para guardar dados e foto. O cadastro mostra um campo de autorização do responsável, obrigatório quando a data de nascimento indicar menos de 18 anos.
+- Nenhuma senha é definida pelo admin nem guardada no código; cada pessoa cria a sua.
 
 **Admins e modo de visualização**
 
-- Começam 4 admins, e outros serão adicionados depois. A lista de e-mails não fica neste repositório (ele é público); cada admin é um documento em `admins/{uid}` no Firestore.
-- Todo admin também é jogador. No Perfil, o admin alterna entre a **visualização de Admin** (com o botão "Ao vivo" e as ferramentas de admin) e a **visualização de Jogador** (o app como os jogadores veem). A escolha fica salva no aparelho.
-- Na visualização de Jogador, as telas e ações de admin ficam escondidas; a permissão continua valendo, basta voltar para Admin.
+- Começam 4 admins, e outros serão adicionados depois pelo mesmo convite. A lista de e-mails não fica no repositório do código, que é público.
+- Todo admin também é jogador. No Perfil, ele alterna entre a visualização de **Admin** (botão "Ao vivo" e ferramentas de admin) e a de **Jogador** (o app como os jogadores veem). A escolha fica salva no aparelho.
+- Trocar para Jogador só muda a interface; a permissão continua valendo e quem garante a segurança são as regras do banco.
 
 ## Funcionalidades por fase
 
@@ -37,26 +50,37 @@ O MVP resolve o registro e as estatísticas; acesso individual e presença vêm 
 
 - Cadastro de jogadores (nome, apelido, foto, posição preferida)
 - Registrar um dia de futebol com várias partidas (ex.: rodízio de 3 times, "quem ganha fica")
-- Por partida: times, placar, cada gol com autor + assistência (opcional) + gol contra
+- Por partida: times, goleiro de cada time, placar, cada gol com autor + assistência (opcional) + gol contra
+- Corrigir e desfazer lances; toda edição do admin fica registrada com quem mudou e quando
+- Funcionar sem internet na quadra: os lances ficam no celular e sobem quando a conexão voltar
+- Jogador convidado: quem apareceu sem cadastro entra na hora e depois é unido ao cadastro dele
+- Regras da pelada por dia de futebol: "quem ganha fica", fila dos times de fora, limite de tempo ou de gols, com cronômetro na tela Ao vivo
 - Ranking: artilharia, assistências, participações (G+A), vitórias, aproveitamento
+- Estatísticas de goleiro: gols sofridos e jogos sem sofrer gol
 - Perfil do jogador com gráficos e química com parceiros
 - Histórico de jogos
+- Acesso dos admins por convite e troca entre visualização de Admin e de Jogador
 
 **Fase 2 — acesso individual**
 
-- Login de jogador e vínculo com o cadastro
+- Convite e login de jogador (e-mail e senha ou Google), com cadastro completo
 - Confirmar presença no próximo jogo (lista com limite de vagas e lista de espera)
+- Lista de espera automática: se alguém cancela, o próximo entra e recebe um aviso
 - Admin marca presença de quem não tem celular/acesso
 - Montar times do próximo jogo: manual (arrastar) ou sorteio equilibrado pelas estatísticas
 - Notificações: lembrete de confirmar presença, times saíram
 - Busca de jogadores por nome ou apelido, a partir da lupa da tela inicial
 - Comparar dois jogadores lado a lado: gols, assistências, aproveitamento, presença e jogos juntos, no mesmo formato de barras do perfil
+- Privacidade: o jogador pode esconder o próprio perfil da parte pública
+- Exportar os dados em planilha (backup e análise fora do app)
 
 **Futuro**
 
 - Temporadas (ranking por semestre/ano), conquistas e badges (hat-trick, 10 jogos seguidos)
 - Craque da partida por votação
 - Compartilhar card do resultado no WhatsApp/Instagram
+- Retrospecto entre times ou entre dois jogadores (o "rival"), no estilo do card de partida
+- Retrospectiva do ano em dezembro, com os números de cada jogador
 - Controle de mensalidade/caixa do futebol
 
 ## Estatísticas e métricas
@@ -84,6 +108,12 @@ Regra de confiança: só mostrar química de duplas com no mínimo 5 partidas ju
 
 Gráficos sugeridos no perfil: radar ou barras (gols, assistências, vitórias, presença, aproveitamento comparado à média do grupo), linha de evolução, e lista dos 3 melhores parceiros e 3 maiores conexões de assistência.
 
+**Goleiros** — sem métricas próprias eles nunca aparecem no ranking. Cada partida registra o goleiro de cada time, e o app calcula:
+
+- Gols sofridos e média por jogo
+- Jogos sem sofrer gol
+- Aba "Goleiros" no ranking, separada da artilharia
+
 ## Fluxos e telas
 
 O app gira em torno de um ciclo semanal; no MVP o admin faz todas as etapas, na fase 2 os jogadores confirmam presença sozinhos.
@@ -102,12 +132,15 @@ Registrar partida é a tela mais crítica: escolher o time que marcou, tocar no 
 | Tela | Quem usa | Conteúdo |
 | --- | --- | --- |
 | Início | Todos | Próximo futebol (data, confirmados), último resultado, destaques da semana |
-| Ranking | Todos | Abas Gols / Assistências / G+A / Aproveitamento, filtro por temporada |
+| Ranking | Todos | Abas Gols / Assistências / G+A / Aproveitamento / Goleiros, filtro por temporada |
 | Jogos | Todos | Lista de dias de futebol; cada partida com placar e linha do tempo de gols |
-| Perfil do jogador | Todos | Números, gráfico, evolução, melhores parceiros e conexões de assistência |
+| Perfil do jogador | Todos | Números, gráfico, evolução, melhores parceiros e conexões de assistência; troca Admin/Jogador para admins |
+| Entrar | Todos | E-mail e senha ou "Entrar com Google" |
+| Completar cadastro | Convidado | Nome completo, data de nascimento, foto, senha e, se menor de 18, autorização do responsável |
 | Busca (fase 2) | Todos | Campo de busca por nome ou apelido, resultados com avatar e atalho para o perfil |
 | Comparar jogadores (fase 2) | Todos | Escolher dois jogadores e ver as estatísticas lado a lado em barras, mais o retrospecto juntos e contra |
-| Registrar partida (Ao vivo) | Admin | Times lado a lado, placar grande, botões de gol por jogador |
+| Registrar partida (Ao vivo) | Admin | Times lado a lado, placar grande, cronômetro, botões de gol por jogador, desfazer e editar lances |
+| Convidar pessoa | Admin | E-mail, marcar como admin, lista de convites pendentes e reenvio |
 | Montar times | Admin (fase 2) | Lista de confirmados, arrastar para times, sorteio equilibrado |
 | Presença | Jogador / admin (fase 2) | Botão confirmar, lista de confirmados e espera |
 
@@ -126,6 +159,18 @@ Sete tabelas cobrem MVP e fase 2; todas as estatísticas são derivadas, nada é
 | gols | partida\_id, time\_id, autor\_id, assistencia\_id, contra (bool), minuto (opcional) | Fonte de gols, assistências e conexões |
 
 Um jogador pode trocar de time entre partidas do mesmo dia; se isso acontecer com frequência, ligar time\_jogadores à partida em vez do dia.
+
+Acréscimos ao modelo pelas novas funcionalidades:
+
+| Item | Campos | Para quê |
+| --- | --- | --- |
+| jogadores | + data\_nascimento, autorizacao\_responsavel, perfil\_publico, convidado (bool) | Cadastro completo, LGPD, privacidade, jogador avulso |
+| convites | email, admin (bool), criado\_por, expira\_em, usado\_em | Acesso por convite de 7 dias, uso único |
+| dias\_futebol | + regras (formato, limite de tempo, limite de gols) | Regras da pelada e cronômetro |
+| partidas | + goleiro\_a\_id, goleiro\_b\_id | Estatísticas de goleiro |
+| historico\_edicoes | quem, quando, o que mudou (antes/depois) | Registro de toda correção de lance |
+
+No Firestore esse modelo vira coleções e subcoleções; o `CLAUDE.md` do repositório tem o mapeamento.
 
 ## Design mobile-first e as 3 direções
 
@@ -163,19 +208,25 @@ Decisão: Firebase no plano Blaze. Como o Firestore não faz joins, as estatíst
 | Camada | Escolha | Motivo |
 | --- | --- | --- |
 | Front | React + Vite + TypeScript (PWA instalável) | Abre como app no celular sem loja |
-| Banco | Cloud Firestore | Registros dos jogos e documentos de estatística já calculados |
-| Lógica | Cloud Functions | Recalcula ranking, perfis e química ao encerrar ou editar uma partida |
-| Login | Firebase Authentication (Google) | Admin no MVP; jogadores na fase 2 |
+| Banco | Cloud Firestore, com modo offline | Registros dos jogos e estatísticas já calculadas; lances não se perdem sem sinal |
+| Lógica | Cloud Functions | Recalcula ranking, perfis, goleiros e química ao encerrar ou editar uma partida |
+| Login | Firebase Authentication (e-mail e senha + Google) | Convite por e-mail com link; cada pessoa cria a própria senha |
 | Arquivos | Cloud Storage | Fotos dos jogadores |
 | Hospedagem | Firebase Hosting | Deploy pelo Firebase CLI |
 | Gráficos | Recharts | Barras e linhas prontos |
+| Código | GitHub: CastanhoPh/FutAlianca | Histórico e backup; um commit por etapa |
+
+Ative um alerta de orçamento no Blaze para não ter surpresa na fatura.
 
 **Próximos passos**
 
 - [x] Escolher a direção visual: E — Noite Vermelha
+- [x] Criar o repositório no GitHub (CastanhoPh/FutAlianca)
+- [x] Etapa 1: projeto base, tema e navegação, com troca Admin/Jogador
+- [ ] Criar o projeto Firebase (Blaze, alerta de orçamento, Firestore, Storage, Hosting, Authentication com e-mail/senha e Google)
 - [ ] Levantar a lista de jogadores atuais e o formato do futebol (quantos times, rodízio, tempo de partida)
+- [ ] Confirmar se haverá jogadores menores de 18 anos
 - [ ] Decidir se o histórico antigo será importado
-- [ ] Criar o projeto Firebase (Blaze, alerta de orçamento, Firestore, Storage, Hosting, Auth)
-- [ ] Criar as coleções do Firestore e a Cloud Function de estatísticas
-- [ ] Construir o MVP: cadastro, registrar partida, ranking, perfil
+- [ ] Etapa 2: coleções do Firestore, regras de segurança e Cloud Function de estatísticas
+- [ ] Etapas 3 a 6: Ao vivo, Ranking e Jogos, Perfil e química, convites e deploy
 - [ ] Testar registrando um jogo real na beira do campo

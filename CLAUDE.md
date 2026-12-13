@@ -17,7 +17,7 @@ App mobile-first de estatísticas do futebol da igreja: o admin registra times, 
 - Firebase (plano Blaze):
   - Cloud Firestore — banco
   - Cloud Functions (TypeScript, Node 20) — cálculo das estatísticas
-  - Firebase Authentication (Google) — login
+  - Firebase Authentication (e-mail e senha + Google) — login, com acesso por convite
   - Cloud Storage — fotos dos jogadores
   - Firebase Hosting — deploy
 - Recharts para gráficos
@@ -29,14 +29,16 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 
 | Coleção | Conteúdo |
 | --- | --- |
-| `jogadores/{id}` | nome, apelido, fotoUrl, posicao, ativo, uid (fase 2) |
+| `jogadores/{id}` | nome, apelido, nomeCompleto, dataNascimento, fotoUrl, posicao, ativo, convidado (bool), perfilPublico, autorizacaoResponsavel, uid |
 | `admins/{uid}` | quem pode escrever (documento existe = é admin) |
-| `diasFutebol/{id}` | data, local, vagas, status (`agendado` / `realizado`) |
+| `convites/{email}` | admin (bool), criadoPor, expiraEm (7 dias), usadoEm — uso único |
+| `diasFutebol/{id}` | data, local, vagas, status (`agendado` / `realizado`), regras (formato, limiteMinutos, limiteGols) |
 | `diasFutebol/{id}/presencas/{jogadorId}` | status, marcadoPor (fase 2) |
 | `diasFutebol/{id}/times/{timeId}` | nome, cor, jogadorIds[] |
-| `partidas/{id}` | diaId, ordem, timeA, timeB (id, nome, cor, jogadorIds[]), golsA, golsB, status (`em_andamento` / `encerrada`) |
+| `partidas/{id}` | diaId, ordem, timeA, timeB (id, nome, cor, jogadorIds[], goleiroId), golsA, golsB, status (`em_andamento` / `encerrada`) |
 | `partidas/{id}/lances/{id}` | timeId, autorId, assistenciaId (ou null), contra (bool), criadoEm |
-| `estatisticas/temporada_{ano}/jogadores/{jogadorId}` | jogos, gols, assistencias, vitorias, empates, derrotas, aproveitamento, presenca |
+| `partidas/{id}/historico/{id}` | quem, quando, lanceId, antes, depois — toda correção de lance |
+| `estatisticas/temporada_{ano}/jogadores/{jogadorId}` | jogos, gols, assistencias, vitorias, empates, derrotas, aproveitamento, presenca, jogosNoGol, golsSofridos, jogosSemSofrer |
 | `estatisticas/temporada_{ano}/duplas/{idA_idB}` | jogosJuntos, vitoriasJuntos, assistAparaB, assistBparaA (ids em ordem alfabética) |
 
 - Os documentos de `estatisticas` são escritos **somente pela Cloud Function**, nunca pelo app.
@@ -49,9 +51,20 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 - MVP: leitura pública; escrita só para quem tem documento em `admins/{uid}`.
 - `estatisticas/**`: ninguém escreve pelo app (só a Function, com Admin SDK).
 - Fase 2: o jogador edita apenas o próprio cadastro e a própria presença.
+- `convites/**`: só admins criam e leem; a pessoa convidada só conclui o próprio convite, uma vez e dentro do prazo.
+- Jogador com `perfilPublico == false` não aparece para visitantes sem login.
+- Menor de 18 anos só conclui o cadastro com `autorizacaoResponsavel` marcado (LGPD).
 - A lista de admins (e-mails) **não vai para o repositório**, que é público. Para cadastrar admins por script, ler de `scripts/admins.local.json` (ignorado pelo git) ou cadastrar pelo console do Firebase.
 - Nunca colocar senhas no código, no seed ou em arquivos do repositório.
 - A config web do Firebase (`apiKey` etc.) pode ir no front; ela não é segredo. Segredos de verdade nunca vão no front nem no git.
+
+## Acesso por convite
+
+1. Admin informa o e-mail (e marca se será admin) → cria `convites/{email}`.
+2. O app chama `sendSignInLinkToEmail` do Firebase Auth: o próprio Firebase envia o e-mail.
+3. Pelo link, a pessoa abre a tela "Completar cadastro": nome completo, data de nascimento, foto, senha (e autorização do responsável se tiver menos de 18).
+4. Uma Cloud Function valida o convite, cria/atualiza `jogadores/{id}` com o `uid` e, se marcado, cria `admins/{uid}`.
+5. Depois: login por e-mail e senha ou Google, vinculados à mesma conta.
 
 ## Admin e modo de visualização
 
@@ -116,4 +129,4 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 - [ ] Etapa 3 — Ao vivo: registrar partida (admin)
 - [ ] Etapa 4 — Ranking e Jogos
 - [ ] Etapa 5 — Perfil e química
-- [ ] Etapa 6 — Login de admin, PWA e deploy no Hosting
+- [ ] Etapa 6 — Convites, login (e-mail/senha + Google), PWA e deploy no Hosting

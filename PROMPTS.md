@@ -60,7 +60,8 @@ Evolução: gráfico de G+A por dia de futebol com Recharts.
 ## Etapa 6 — Login de admin, PWA e deploy
 
 ```
-Etapa 6: adicione login com Google (Firebase Auth) e proteja a tela Ao vivo e as ações de escrita para quem está em admins/{uid}.
+Etapa 6: implemente o acesso por convite descrito no CLAUDE.md (tela Convidar pessoa para admins, e-mail com link do Firebase Auth, tela Completar cadastro, Cloud Function que valida o convite) e o login por e-mail e senha ou Google.
+Ligue o isAdmin do ViewModeProvider ao documento admins/{uid} e proteja a tela Ao vivo e as ações de escrita.
 Finalize o PWA (ícone, nome FutAlianca, cor de tema #070707) para instalar no celular.
 Configure o Firebase Hosting (rewrite de SPA para index.html) e me mostre o comando de deploy. Não rode o deploy sem a minha confirmação.
 ```
