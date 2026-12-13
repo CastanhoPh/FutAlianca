@@ -20,6 +20,7 @@ App mobile-first de estatísticas do futebol da igreja: o admin registra times, 
   - Firebase Authentication (e-mail e senha + Google) — login, com acesso por convite
   - Cloud Storage — fotos dos jogadores
   - Firebase Hosting — deploy
+  - Firebase Cloud Messaging — notificações no celular
 - Recharts para gráficos
 - React Router
 
@@ -36,9 +37,12 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 | `diasFutebol/{id}/presencas/{jogadorId}` | status, marcadoPor (fase 2) |
 | `diasFutebol/{id}/times/{timeId}` | nome, cor, jogadorIds[] |
 | `partidas/{id}` | diaId, ordem, timeA, timeB (id, nome, cor, jogadorIds[], goleiroId), golsA, golsB, status (`em_andamento` / `encerrada`) |
-| `partidas/{id}/lances/{id}` | timeId, autorId, assistenciaId (ou null), contra (bool), criadoEm |
+| `partidas/{id}/lances/{id}` | timeId, autorId, assistenciaId (ou null), tipo (`normal` / `penalti`), contra (bool), criadoEm |
 | `partidas/{id}/historico/{id}` | quem, quando, lanceId, antes, depois — toda correção de lance |
-| `estatisticas/temporada_{ano}/jogadores/{jogadorId}` | jogos, gols, assistencias, vitorias, empates, derrotas, aproveitamento, presenca, jogosNoGol, golsSofridos, jogosSemSofrer |
+| `estatisticas/temporada_{ano}/jogadores/{jogadorId}` | jogos, gols, assistencias, vitorias, empates, derrotas, aproveitamento, presenca, golsPenalti, jogosNoGol, golsSofridos, jogosSemSofrer |
+| `pagamentos/{id}` | jogadorId, tipo (`mensal` / `avulso`), mes (`AAAA-MM`), diaId (se avulso), valor, registradoPor, registradoEm |
+| `configuracoes/geral` | valorMensalidade, valorAvulso |
+| `jogadores/{id}/tokens/{token}` | aparelho, criadoEm — para notificações |
 | `estatisticas/temporada_{ano}/duplas/{idA_idB}` | jogosJuntos, vitoriasJuntos, assistAparaB, assistBparaA (ids em ordem alfabética) |
 
 - Os documentos de `estatisticas` são escritos **somente pela Cloud Function**, nunca pelo app.
@@ -51,6 +55,8 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 - MVP: leitura pública; escrita só para quem tem documento em `admins/{uid}`.
 - `estatisticas/**`: ninguém escreve pelo app (só a Function, com Admin SDK).
 - Fase 2: o jogador edita apenas o próprio cadastro e a própria presença.
+- `pagamentos/**` e `configuracoes/**`: só admins leem e escrevem; na fase 2 o jogador lê apenas os próprios pagamentos.
+- Aniversariantes: mostrar só dia e mês, e só para usuários logados.
 - `convites/**`: só admins criam e leem; a pessoa convidada só conclui o próprio convite, uma vez e dentro do prazo.
 - Jogador com `perfilPublico == false` não aparece para visitantes sem login.
 - **Há jogadores menores de 18 anos.** Menor só conclui o cadastro com `autorizacaoResponsavel` marcado (LGPD).
@@ -67,6 +73,12 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 3. Pelo link, a pessoa abre a tela "Completar cadastro": nome completo, data de nascimento, foto, senha (e autorização do responsável se tiver menos de 18).
 4. Uma Cloud Function valida o convite, cria/atualiza `jogadores/{id}` com o `uid` e, se marcado, cria `admins/{uid}`.
 5. Depois: login por e-mail e senha ou Google, vinculados à mesma conta.
+
+## Notificações
+
+- Firebase Cloud Messaging. O app pede a permissão ao ser aberto, depois de uma explicação curta.
+- No iPhone a notificação web só funciona com o app instalado na tela de início: mostrar esse passo antes de pedir a permissão.
+- Avisos: lembrete de confirmar presença, "você foi escalado no time X", vaga liberada na lista de espera, aniversariantes do dia.
 
 ## Admin e modo de visualização
 
