@@ -49,7 +49,17 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 - MVP: leitura pública; escrita só para quem tem documento em `admins/{uid}`.
 - `estatisticas/**`: ninguém escreve pelo app (só a Function, com Admin SDK).
 - Fase 2: o jogador edita apenas o próprio cadastro e a própria presença.
+- A lista de admins (e-mails) **não vai para o repositório**, que é público. Para cadastrar admins por script, ler de `scripts/admins.local.json` (ignorado pelo git) ou cadastrar pelo console do Firebase.
+- Nunca colocar senhas no código, no seed ou em arquivos do repositório.
 - A config web do Firebase (`apiKey` etc.) pode ir no front; ela não é segredo. Segredos de verdade nunca vão no front nem no git.
+
+## Admin e modo de visualização
+
+- Todo admin também é jogador. Ele alterna entre **Admin** e **Jogador** no Perfil (`ModeSwitch`); a escolha fica no `localStorage`.
+- Estado em `src/context/useViewMode.ts`: `isAdmin` (permissão real), `mode` (`admin` / `jogador`) e `adminView` (admin E na visualização de admin).
+- Use `adminView` para mostrar ou esconder telas e ações de admin. Use `isAdmin` só para decidir quem pode trocar de modo.
+- A segurança de verdade está nas regras do Firestore, não no modo: trocar para Jogador só muda a interface.
+- Até a etapa 6, `isAdmin` é sempre `true` (sem login ainda).
 
 ## Design tokens (versão E)
 
@@ -101,7 +111,7 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 
 ## Status
 
-- [ ] Etapa 1 — Projeto base, tema e navegação
+- [x] Etapa 1 — Projeto base, tema e navegação (inclui troca Admin/Jogador)
 - [ ] Etapa 2 — Firebase: Firestore, regras e Function de estatísticas
 - [ ] Etapa 3 — Ao vivo: registrar partida (admin)
 - [ ] Etapa 4 — Ranking e Jogos

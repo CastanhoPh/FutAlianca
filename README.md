@@ -12,6 +12,15 @@ App mobile-first de estatísticas do futebol da igreja: times, placar, gols, ass
 3. Instale a Firebase CLI (`npm install -g firebase-tools`) e rode `firebase login`.
 4. Abra esta pasta no VS Code, inicie o Claude Code e envie o **Prompt 0** do `PROMPTS.md`. Depois siga as etapas, uma por vez.
 
+## Rodar no computador
+
+```bash
+npm install
+npm run dev      # abre em http://localhost:5173
+npm run build    # gera a versão de produção em dist/
+npm run lint
+```
+
 ## O que tem aqui
 
 - `CLAUDE.md` — regras do projeto que o Claude Code lê em toda sessão

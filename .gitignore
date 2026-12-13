@@ -23,3 +23,7 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.log
+dist-ssr/
+*.local
+.idea/
+scripts/admins.local.json

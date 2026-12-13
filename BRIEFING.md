@@ -23,6 +23,12 @@ Dois perfis no lançamento completo; no MVP só o admin faz login e o resto é p
 
 Login sugerido: telefone (código por SMS/WhatsApp) ou Google — o público da igreja raramente lembra senha.
 
+**Admins e modo de visualização**
+
+- Começam 4 admins, e outros serão adicionados depois. A lista de e-mails não fica neste repositório (ele é público); cada admin é um documento em `admins/{uid}` no Firestore.
+- Todo admin também é jogador. No Perfil, o admin alterna entre a **visualização de Admin** (com o botão "Ao vivo" e as ferramentas de admin) e a **visualização de Jogador** (o app como os jogadores veem). A escolha fica salva no aparelho.
+- Na visualização de Jogador, as telas e ações de admin ficam escondidas; a permissão continua valendo, basta voltar para Admin.
+
 ## Funcionalidades por fase
 
 O MVP resolve o registro e as estatísticas; acesso individual e presença vêm na fase 2.
