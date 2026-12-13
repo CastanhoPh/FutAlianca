@@ -33,7 +33,7 @@ Ninguém cria conta sozinho: o acesso começa sempre por um convite de um admin.
 
 - Pede-se a data de nascimento, não a idade: o app calcula a idade.
 - O convite vale por 7 dias e só pode ser usado uma vez; se expirar, o admin reenvia.
-- Menores de 18 anos: a LGPD exige autorização dos responsáveis para guardar dados e foto. O cadastro mostra um campo de autorização do responsável, obrigatório quando a data de nascimento indicar menos de 18 anos.
+- Há jogadores menores de 18 anos. A LGPD exige autorização dos responsáveis para guardar dados e foto, então o cadastro mostra um campo de autorização do responsável, obrigatório quando a data de nascimento indicar menos de 18 anos. O perfil do menor fica fechado por padrão: nome, foto e estatísticas só aparecem para quem está logado, nunca para visitantes. A data de nascimento nunca é exibida, de ninguém; o app mostra no máximo a idade.
 - Nenhuma senha é definida pelo admin nem guardada no código; cada pessoa cria a sua.
 
 **Admins e modo de visualização**
@@ -225,7 +225,7 @@ Ative um alerta de orçamento no Blaze para não ter surpresa na fatura.
 - [x] Etapa 1: projeto base, tema e navegação, com troca Admin/Jogador
 - [ ] Criar o projeto Firebase (Blaze, alerta de orçamento, Firestore, Storage, Hosting, Authentication com e-mail/senha e Google)
 - [ ] Levantar a lista de jogadores atuais e o formato do futebol (quantos times, rodízio, tempo de partida)
-- [ ] Confirmar se haverá jogadores menores de 18 anos
+- [x] Confirmar se haverá jogadores menores de 18 anos: sim, com autorização do responsável e perfil fechado por padrão
 - [ ] Decidir se o histórico antigo será importado
 - [ ] Etapa 2: coleções do Firestore, regras de segurança e Cloud Function de estatísticas
 - [ ] Etapas 3 a 6: Ao vivo, Ranking e Jogos, Perfil e química, convites e deploy

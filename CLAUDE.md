@@ -53,7 +53,9 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 - Fase 2: o jogador edita apenas o próprio cadastro e a própria presença.
 - `convites/**`: só admins criam e leem; a pessoa convidada só conclui o próprio convite, uma vez e dentro do prazo.
 - Jogador com `perfilPublico == false` não aparece para visitantes sem login.
-- Menor de 18 anos só conclui o cadastro com `autorizacaoResponsavel` marcado (LGPD).
+- **Há jogadores menores de 18 anos.** Menor só conclui o cadastro com `autorizacaoResponsavel` marcado (LGPD).
+- Menor de 18 tem `perfilPublico = false` por padrão: nome, foto e estatísticas só para usuários logados, nunca para visitantes (inclusive no ranking público).
+- `dataNascimento` nunca é exibida nem lida por visitantes; a interface mostra no máximo a idade.
 - A lista de admins (e-mails) **não vai para o repositório**, que é público. Para cadastrar admins por script, ler de `scripts/admins.local.json` (ignorado pelo git) ou cadastrar pelo console do Firebase.
 - Nunca colocar senhas no código, no seed ou em arquivos do repositório.
 - A config web do Firebase (`apiKey` etc.) pode ir no front; ela não é segredo. Segredos de verdade nunca vão no front nem no git.
