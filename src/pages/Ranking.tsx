@@ -18,7 +18,7 @@ export default function Ranking() {
         ))}
       </div>
       <Placeholder title={`Ranking de ${aba.toLowerCase()}`}>
-        O ranking da temporada aparece aqui. Só entram jogadores com pelo menos 5 jogos.
+        O ranking geral aparece aqui, com filtro por período. Só entram jogadores com pelo menos 5 jogos.
       </Placeholder>
     </>
   )

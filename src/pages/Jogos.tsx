@@ -8,7 +8,7 @@ export default function Jogos() {
       <div className="flex gap-2 overflow-x-auto">
         <Chip active>Todas</Chip>
         <Chip>Este mês</Chip>
-        <Chip>Temporada</Chip>
+        <Chip>Este ano</Chip>
       </div>
       <Placeholder title="Sem jogos por enquanto">
         Aqui vão aparecer os sábados de futebol, o placar de cada partida e quem marcou.
