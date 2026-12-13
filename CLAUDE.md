@@ -1,0 +1,109 @@
+# FutAlianca — instruções para o Claude Code
+
+App mobile-first de estatísticas do futebol da igreja: o admin registra times, placar, gols e assistências de cada jogo, e o app gera ranking, perfil de cada jogador e química entre jogadores.
+
+## Fontes da verdade
+
+- `BRIEFING.md` — funcionalidades, fases, métricas, modelo de dados e telas. Em caso de dúvida, siga o briefing.
+- `design/` — visual escolhido: **versão E — Noite Vermelha**.
+  - `01-inicio.png`, `02-jogos.png`, `03-perfil.png`, `04-ao-vivo-admin.png` — as 4 telas.
+  - `noite-vermelha-referencia.html` — mockup estático com as cores, tamanhos e espaçamentos exatos. É referência, não código de produção.
+- Os nomes e números nas telas de design são exemplos.
+
+## Stack
+
+- React + Vite + TypeScript, como PWA instalável (vite-plugin-pwa)
+- Tailwind CSS
+- Firebase (plano Blaze):
+  - Cloud Firestore — banco
+  - Cloud Functions (TypeScript, Node 20) — cálculo das estatísticas
+  - Firebase Authentication (Google) — login
+  - Cloud Storage — fotos dos jogadores
+  - Firebase Hosting — deploy
+- Recharts para gráficos
+- React Router
+
+## Modelo no Firestore
+
+O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
+
+| Coleção | Conteúdo |
+| --- | --- |
+| `jogadores/{id}` | nome, apelido, fotoUrl, posicao, ativo, uid (fase 2) |
+| `admins/{uid}` | quem pode escrever (documento existe = é admin) |
+| `diasFutebol/{id}` | data, local, vagas, status (`agendado` / `realizado`) |
+| `diasFutebol/{id}/presencas/{jogadorId}` | status, marcadoPor (fase 2) |
+| `diasFutebol/{id}/times/{timeId}` | nome, cor, jogadorIds[] |
+| `partidas/{id}` | diaId, ordem, timeA, timeB (id, nome, cor, jogadorIds[]), golsA, golsB, status (`em_andamento` / `encerrada`) |
+| `partidas/{id}/lances/{id}` | timeId, autorId, assistenciaId (ou null), contra (bool), criadoEm |
+| `estatisticas/temporada_{ano}/jogadores/{jogadorId}` | jogos, gols, assistencias, vitorias, empates, derrotas, aproveitamento, presenca |
+| `estatisticas/temporada_{ano}/duplas/{idA_idB}` | jogosJuntos, vitoriasJuntos, assistAparaB, assistBparaA (ids em ordem alfabética) |
+
+- Os documentos de `estatisticas` são escritos **somente pela Cloud Function**, nunca pelo app.
+- A Function roda quando uma partida muda para `encerrada` ou quando um lance de partida encerrada é editado, e recalcula a temporada a partir dos registros. Nada de somar e subtrair contadores à mão.
+- Os times guardam uma cópia dos jogadores na partida (`jogadorIds`), para a química não depender de leituras extras.
+
+## Regras de segurança
+
+- `firestore.rules` e `storage.rules` ficam no repositório e são versionados.
+- MVP: leitura pública; escrita só para quem tem documento em `admins/{uid}`.
+- `estatisticas/**`: ninguém escreve pelo app (só a Function, com Admin SDK).
+- Fase 2: o jogador edita apenas o próprio cadastro e a própria presença.
+- A config web do Firebase (`apiKey` etc.) pode ir no front; ela não é segredo. Segredos de verdade nunca vão no front nem no git.
+
+## Design tokens (versão E)
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| bg | `#070707` | Fundo das telas |
+| surface | `#111113` | Cards |
+| surface-2 | `#141416` | Barra de navegação |
+| border | `#222226` / `#2A2A2E` | Bordas de cards e chips |
+| border-accent | `#3A1216` | Bordas de cards em destaque |
+| text | `#F5F5F5` | Texto principal |
+| text-muted | `#8A8A90` | Texto secundário |
+| accent | `#FF3B47` | Vermelho principal (botões, ativo, placar) |
+| accent-soft | `#FF6B74` | Rótulos e chips em vermelho |
+| on-accent | `#0A0A0A` | Texto sobre o vermelho |
+
+- Fonte: **Urbanist** (400–800).
+- Cantos: cards 18–24px, chips e botões em pílula (999px).
+- Brilho vermelho: `box-shadow: 0 6px 20px rgba(255,59,71,0.45)` em botões principais; gradiente radial vermelho nos cards de destaque.
+- Barra inferior com 5 itens: Início, Jogos, botão central **Ao vivo** (só admin: registrar a partida), Ranking, Perfil.
+- Cores dos times vêm do cadastro do time (ex.: Azul `#2F6BFF`, Branco `#E8E8E8`, Verde `#22A55B`).
+
+## Regras do projeto
+
+- Mobile-first: desenhar para 390px de largura; áreas de toque com no mínimo 44px.
+- Todo texto da interface em português do Brasil.
+- Ativar a persistência offline do Firestore: a quadra pode ter sinal ruim e os lances não podem se perder.
+- Química entre jogadores só aparece com pelo menos 5 partidas juntos; abaixo disso, mostrar "poucos jogos juntos".
+- Na apresentação, química sempre positiva ("melhores parceiros"), nunca "pior dupla".
+- Testar regras e Functions no Firebase Emulator Suite antes de publicar.
+- Nunca commitar `.env`, chaves de service account ou `firebase-debug.log`.
+
+## Como trabalhar
+
+- Uma etapa por vez (veja `PROMPTS.md`). Antes de codar uma etapa, proponha um plano curto e espere aprovação.
+- Ao terminar uma etapa: rodar o build, testar no navegador em 390px, fazer commit e atualizar a seção Status abaixo.
+- Deploy (`firebase deploy`) só com confirmação do Pedro.
+- Se o briefing e o design discordarem, pergunte antes de decidir.
+
+## Glossário
+
+- **Dia de futebol**: um encontro (ex.: sábado 8h), com várias partidas.
+- **Partida**: um jogo entre dois times dentro do dia.
+- **Time**: grupo de jogadores daquele dia (ex.: Azul, Branco, Verde).
+- **Lance**: um gol registrado, com autor e assistência.
+- **G+A**: gols + assistências.
+- **Aproveitamento**: (3×vitórias + empates) ÷ (3×partidas).
+- **Química**: desempenho de uma dupla quando joga junta (conexões de assistência, aproveitamento juntos).
+
+## Status
+
+- [ ] Etapa 1 — Projeto base, tema e navegação
+- [ ] Etapa 2 — Firebase: Firestore, regras e Function de estatísticas
+- [ ] Etapa 3 — Ao vivo: registrar partida (admin)
+- [ ] Etapa 4 — Ranking e Jogos
+- [ ] Etapa 5 — Perfil e química
+- [ ] Etapa 6 — Login de admin, PWA e deploy no Hosting
