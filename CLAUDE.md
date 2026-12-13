@@ -30,7 +30,7 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 
 | Coleção | Conteúdo |
 | --- | --- |
-| `jogadores/{id}` | nome, apelido, nomeCompleto, dataNascimento, fotoUrl, posicao, ativo, convidado (bool), perfilPublico, autorizacaoResponsavel, uid |
+| `jogadores/{id}` | nome, apelido, nomeCompleto, dataNascimento, fotoUrl, posicao, ativo, convidado (bool), perfilPublico, autorizacaoResponsavel, termosVersao, termosAceitosEm, removido (bool), uid |
 | `admins/{uid}` | quem pode escrever (documento existe = é admin) |
 | `convites/{email}` | admin (bool), criadoPor, expiraEm (7 dias), usadoEm — uso único |
 | `diasFutebol/{id}` | data, inicio, fim, local, vagas, status (`agendado` / `realizado` / `cancelado`), extra (bool), regras (formato, limiteMinutos, limiteGols) |
@@ -39,14 +39,16 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 | `partidas/{id}` | diaId, ordem, timeA, timeB (id, nome, cor, jogadorIds[], goleiroId), golsA, golsB, status (`em_andamento` / `encerrada`) |
 | `partidas/{id}/lances/{id}` | timeId, autorId, assistenciaId (ou null), tipo (`normal` / `penalti`), contra (bool), criadoEm |
 | `partidas/{id}/historico/{id}` | quem, quando, lanceId, antes, depois — toda correção de lance |
-| `estatisticas/temporada_{ano}/jogadores/{jogadorId}` | jogos, gols, assistencias, vitorias, empates, derrotas, aproveitamento, presenca, golsPenalti, jogosNoGol, golsSofridos, jogosSemSofrer |
+| `estatisticas/{periodo}/jogadores/{jogadorId}` | jogos, gols, assistencias, vitorias, empates, derrotas, aproveitamento, presenca, golsPenalti, jogosNoGol, golsSofridos, jogosSemSofrer |
 | `pagamentos/{id}` | jogadorId, tipo (`mensal` / `avulso`), mes (`AAAA-MM`), diaId (se avulso), valor, registradoPor, registradoEm |
 | `configuracoes/geral` | valorMensalidade, valorAvulso, agenda (diaSemana: 3 = quarta, inicio `21:00`, fim `22:30`), lembretePresenca (`12:00`), fechamentoPresenca (`20:00`) |
 | `jogadores/{id}/tokens/{token}` | aparelho, criadoEm — para notificações |
-| `estatisticas/temporada_{ano}/duplas/{idA_idB}` | jogosJuntos, vitoriasJuntos, assistAparaB, assistBparaA (ids em ordem alfabética) |
+| `estatisticas/{periodo}/duplas/{idA_idB}` | jogosJuntos, vitoriasJuntos, assistAparaB, assistBparaA (ids em ordem alfabética) |
+
+`{periodo}` = `geral` (tudo desde o primeiro jogo), `ano_{AAAA}` e `ultimos30`. **Não há temporadas definidas**: o ranking principal é o `geral`; os outros períodos são só filtros da tela.
 
 - Os documentos de `estatisticas` são escritos **somente pela Cloud Function**, nunca pelo app.
-- A Function roda quando uma partida muda para `encerrada` ou quando um lance de partida encerrada é editado, e recalcula a temporada a partir dos registros. Nada de somar e subtrair contadores à mão.
+- A Function roda quando uma partida muda para `encerrada` ou quando um lance de partida encerrada é editado, e recalcula os períodos afetados a partir dos registros; `ultimos30` também é recalculado uma vez por dia por uma Function agendada. Nada de somar e subtrair contadores à mão.
 - Os times guardam uma cópia dos jogadores na partida (`jogadorIds`), para a química não depender de leituras extras.
 
 ## Regras de segurança
@@ -62,6 +64,9 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 - **Há jogadores menores de 18 anos.** Menor só conclui o cadastro com `autorizacaoResponsavel` marcado (LGPD).
 - Menor de 18 tem `perfilPublico = false` por padrão: nome, foto e estatísticas só para usuários logados, nunca para visitantes (inclusive no ranking público).
 - `dataNascimento` nunca é exibida nem lida por visitantes; a interface mostra no máximo a idade.
+- **Termos de uso e política de privacidade**: aceite obrigatório no cadastro; guardar `termosVersao` e `termosAceitosEm`; se a versão mudar, pedir novo aceite.
+- **Excluir minha conta**: Cloud Function chamável que apaga nome, foto, data de nascimento, contatos, tokens e a conta do Auth, e marca `removido: true`. Lances antigos continuam e aparecem como "Jogador removido". O responsável pode pedir a exclusão do menor.
+- **Backup**: Function agendada semanal que exporta o Firestore para um bucket do Cloud Storage, guardando as últimas 8 cópias.
 - A lista de admins (e-mails) **não vai para o repositório**, que é público. Para cadastrar admins por script, ler de `scripts/admins.local.json` (ignorado pelo git) ou cadastrar pelo console do Firebase.
 - Nunca colocar senhas no código, no seed ou em arquivos do repositório.
 - A config web do Firebase (`apiKey` etc.) pode ir no front; ela não é segredo. Segredos de verdade nunca vão no front nem no git.

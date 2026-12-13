@@ -27,7 +27,7 @@ Inicie o git, crie o .gitignore (incluindo .env) e faça o primeiro commit.
 ```
 Etapa 2: configure o Firebase no projeto (firebase.json, .firebaserc, Firestore, Storage, Hosting, Functions em TypeScript e Emulator Suite).
 Crie as coleções conforme a seção "Modelo no Firestore" do CLAUDE.md e escreva o firestore.rules e o storage.rules (leitura pública, escrita só para admins, estatisticas/** bloqueado para o app).
-Crie a Cloud Function que, quando uma partida é encerrada ou um lance de partida encerrada é editado, recalcula a temporada: estatísticas por jogador (gols, assistências, G+A, vitórias, empates, derrotas, aproveitamento, presença) e por dupla (jogos juntos, vitórias juntos, assistências de um para o outro).
+Crie a Cloud Function que, quando uma partida é encerrada ou um lance de partida encerrada é editado, recalcula as estatísticas dos períodos geral, ano e últimos 30 dias (não há temporadas): estatísticas por jogador (gols, assistências, G+A, vitórias, empates, derrotas, aproveitamento, presença) e por dupla (jogos juntos, vitórias juntos, assistências de um para o outro).
 Crie um script de seed com jogadores e jogos fictícios para rodar no emulador.
 Conecte o front ao Firebase usando o .env.example e ative a persistência offline do Firestore.
 ```
@@ -44,7 +44,7 @@ Registrar um gol deve levar no máximo 3 toques.
 ## Etapa 4 — Ranking e Jogos
 
 ```
-Etapa 4: construa a tela Ranking (abas Gols, Assistências, G+A, Aproveitamento; filtro por temporada; mínimo de 5 jogos) e a tela Jogos seguindo design/02-jogos.png (fileira de quartas-feiras, card do placar sobre o campo, partidas do dia com filtro por time).
+Etapa 4: construa a tela Ranking (abas Gols, Assistências, G+A, Aproveitamento; filtro de período: tudo, este ano, últimos 30 dias; mínimo de 5 jogos) e a tela Jogos seguindo design/02-jogos.png (fileira de quartas-feiras, card do placar sobre o campo, partidas do dia com filtro por time).
 Atualize a tela Início seguindo design/01-inicio.png, com o último futebol e o próximo agendado.
 ```
 

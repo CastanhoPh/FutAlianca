@@ -16,7 +16,7 @@ Um app mobile-first que registra cada jogo do futebol da igreja (times, placar, 
 - O app cria sozinho o próximo dia de futebol (quarta, 21h–22h30); o admin só ajusta vagas ou local se precisar.
 - O admin pode cancelar uma quarta específica (feriado, chuva) ou marcar um jogo extra em outra data.
 - Lembrete de presença sai na quarta às 12h; a lista de presença fecha às 20h. Os dois horários são configuráveis.
-- Um só ranking por temporada; não há vários grupos.
+- Um só ranking, acumulado desde o primeiro jogo registrado; sem temporadas definidas e sem vários grupos.
 
 ## Perfis de acesso
 
@@ -42,6 +42,12 @@ Ninguém cria conta sozinho: o acesso começa sempre por um convite de um admin.
 - O convite vale por 7 dias e só pode ser usado uma vez; se expirar, o admin reenvia.
 - Há jogadores menores de 18 anos. A LGPD exige autorização dos responsáveis para guardar dados e foto, então o cadastro mostra um campo de autorização do responsável, obrigatório quando a data de nascimento indicar menos de 18 anos. O perfil do menor fica fechado por padrão: nome, foto e estatísticas só aparecem para quem está logado, nunca para visitantes. A data de nascimento nunca é exibida, de ninguém; o app mostra no máximo a idade.
 - Nenhuma senha é definida pelo admin nem guardada no código; cada pessoa cria a sua.
+
+**Privacidade e dados (LGPD)**
+
+- **Termos de uso e política de privacidade:** a pessoa lê e aceita no cadastro; sem aceite, o cadastro não é concluído. O app guarda a data e a versão aceita. Se o texto mudar, o app pede um novo aceite.
+- **Excluir minha conta:** no Perfil, a pessoa pede a exclusão dos próprios dados. Nome, foto, data de nascimento e contatos são apagados; os gols e jogos antigos ficam como "Jogador removido", para o placar dos jogos não mudar. O responsável pode pedir a exclusão do menor.
+- **Backup automático:** uma cópia semanal do banco (Firestore) guardada no próprio Google Cloud, com as últimas 8 cópias.
 
 **Admins e modo de visualização**
 
@@ -87,7 +93,7 @@ O MVP resolve o registro e as estatísticas; acesso individual e presença vêm 
 
 **Futuro**
 
-- Temporadas (ranking por semestre/ano), conquistas e badges (hat-trick, 10 jogos seguidos)
+- Conquistas e badges (hat-trick, 10 jogos seguidos)
 - Craque da partida por votação
 - Compartilhar card do resultado no WhatsApp/Instagram
 - Retrospecto entre times ou entre dois jogadores (o "rival"), no estilo do card de partida
@@ -146,7 +152,7 @@ Registrar partida é a tela mais crítica: escolher o time que marcou, tocar no 
 | Tela | Quem usa | Conteúdo |
 | --- | --- | --- |
 | Início | Todos | Próximo futebol (data, confirmados), último resultado, destaques da semana, aniversariantes do mês (logados) |
-| Ranking | Todos | Abas Gols / Assistências / G+A / Aproveitamento / Goleiros, filtro por temporada |
+| Ranking | Todos | Abas Gols / Assistências / G+A / Aproveitamento / Goleiros, filtro de período (tudo, este ano, últimos 30 dias) |
 | Jogos | Todos | Lista de dias de futebol; cada partida com placar e linha do tempo de gols (pênaltis marcados) |
 | Perfil do jogador | Todos | Card de destaque (Jogos, Gols, Assistências), gráfico, evolução, melhores parceiros e conexões de assistência; troca Admin/Jogador para admins |
 | Entrar | Todos | E-mail e senha ou "Entrar com Google" |
