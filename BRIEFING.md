@@ -11,6 +11,13 @@ Um app mobile-first que registra cada jogo do futebol da igreja (times, placar, 
 - **Objetivo de longo prazo:** cada jogador tem seu acesso, vê o próprio perfil, confirma presença; o admin monta os times do próximo jogo com base em presença e estatísticas.
 - **Tom:** comunidade e resenha, não liga profissional. Comparações saudáveis, sem expor ninguém negativamente.
 
+**Agenda fixa:** um único grupo, toda quarta-feira das 21h às 22h30.
+
+- O app cria sozinho o próximo dia de futebol (quarta, 21h–22h30); o admin só ajusta vagas ou local se precisar.
+- O admin pode cancelar uma quarta específica (feriado, chuva) ou marcar um jogo extra em outra data.
+- Lembrete de presença sai na quarta às 12h; a lista de presença fecha às 20h. Os dois horários são configuráveis.
+- Um só ranking por temporada; não há vários grupos.
+
 ## Perfis de acesso
 
 Dois perfis no lançamento completo; no MVP só o admin faz login e o resto é público (somente leitura).

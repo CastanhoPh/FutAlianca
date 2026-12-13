@@ -33,7 +33,7 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 | `jogadores/{id}` | nome, apelido, nomeCompleto, dataNascimento, fotoUrl, posicao, ativo, convidado (bool), perfilPublico, autorizacaoResponsavel, uid |
 | `admins/{uid}` | quem pode escrever (documento existe = é admin) |
 | `convites/{email}` | admin (bool), criadoPor, expiraEm (7 dias), usadoEm — uso único |
-| `diasFutebol/{id}` | data, local, vagas, status (`agendado` / `realizado`), regras (formato, limiteMinutos, limiteGols) |
+| `diasFutebol/{id}` | data, inicio, fim, local, vagas, status (`agendado` / `realizado` / `cancelado`), extra (bool), regras (formato, limiteMinutos, limiteGols) |
 | `diasFutebol/{id}/presencas/{jogadorId}` | status, marcadoPor (fase 2) |
 | `diasFutebol/{id}/times/{timeId}` | nome, cor, jogadorIds[] |
 | `partidas/{id}` | diaId, ordem, timeA, timeB (id, nome, cor, jogadorIds[], goleiroId), golsA, golsB, status (`em_andamento` / `encerrada`) |
@@ -41,7 +41,7 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 | `partidas/{id}/historico/{id}` | quem, quando, lanceId, antes, depois — toda correção de lance |
 | `estatisticas/temporada_{ano}/jogadores/{jogadorId}` | jogos, gols, assistencias, vitorias, empates, derrotas, aproveitamento, presenca, golsPenalti, jogosNoGol, golsSofridos, jogosSemSofrer |
 | `pagamentos/{id}` | jogadorId, tipo (`mensal` / `avulso`), mes (`AAAA-MM`), diaId (se avulso), valor, registradoPor, registradoEm |
-| `configuracoes/geral` | valorMensalidade, valorAvulso |
+| `configuracoes/geral` | valorMensalidade, valorAvulso, agenda (diaSemana: 3 = quarta, inicio `21:00`, fim `22:30`), lembretePresenca (`12:00`), fechamentoPresenca (`20:00`) |
 | `jogadores/{id}/tokens/{token}` | aparelho, criadoEm — para notificações |
 | `estatisticas/temporada_{ano}/duplas/{idA_idB}` | jogosJuntos, vitoriasJuntos, assistAparaB, assistBparaA (ids em ordem alfabética) |
 
@@ -73,6 +73,12 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 3. Pelo link, a pessoa abre a tela "Completar cadastro": nome completo, data de nascimento, foto, senha (e autorização do responsável se tiver menos de 18).
 4. Uma Cloud Function valida o convite, cria/atualiza `jogadores/{id}` com o `uid` e, se marcado, cria `admins/{uid}`.
 5. Depois: login por e-mail e senha ou Google, vinculados à mesma conta.
+
+## Agenda
+
+- Um único grupo: toda **quarta-feira, 21h às 22h30** (fuso America/Sao_Paulo).
+- Uma Cloud Function agendada cria o próximo `diasFutebol` a partir de `configuracoes/geral.agenda`; o admin pode cancelar uma quarta ou criar um jogo extra (`extra: true`).
+- Lembrete de presença na quarta às 12h; lista de presença fecha às 20h (configuráveis).
 
 ## Notificações
 
@@ -128,7 +134,7 @@ O `BRIEFING.md` descreve o modelo em tabelas; no Firestore ele fica assim:
 
 ## Glossário
 
-- **Dia de futebol**: um encontro (ex.: sábado 8h), com várias partidas.
+- **Dia de futebol**: um encontro (toda quarta, 21h às 22h30), com várias partidas.
 - **Partida**: um jogo entre dois times dentro do dia.
 - **Time**: grupo de jogadores daquele dia (ex.: Azul, Branco, Verde).
 - **Lance**: um gol registrado, com autor e assistência.

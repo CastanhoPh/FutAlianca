@@ -44,7 +44,7 @@ Registrar um gol deve levar no máximo 3 toques.
 ## Etapa 4 — Ranking e Jogos
 
 ```
-Etapa 4: construa a tela Ranking (abas Gols, Assistências, G+A, Aproveitamento; filtro por temporada; mínimo de 5 jogos) e a tela Jogos seguindo design/02-jogos.png (fileira de sábados, card do placar sobre o campo, partidas do dia com filtro por time).
+Etapa 4: construa a tela Ranking (abas Gols, Assistências, G+A, Aproveitamento; filtro por temporada; mínimo de 5 jogos) e a tela Jogos seguindo design/02-jogos.png (fileira de quartas-feiras, card do placar sobre o campo, partidas do dia com filtro por time).
 Atualize a tela Início seguindo design/01-inicio.png, com o último futebol e o próximo agendado.
 ```
 
